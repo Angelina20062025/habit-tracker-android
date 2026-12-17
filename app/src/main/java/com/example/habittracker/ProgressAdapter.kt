@@ -26,11 +26,18 @@ class ProgressAdapter(
     override fun onBindViewHolder(holder: ProgressViewHolder, position: Int) {
         val progress = progresses[position]
         holder.tvName.text = progress.habitName
-        holder.tvDesc.text = "Статус: ${progress.status}"
+        holder.tvDesc.text = "Статус: ${translateStatus(progress.status)}"
         holder.tvInfo.text = "Серия: ${progress.currentCountStreak} | Пропуски: ${progress.missedCount}"
         
         holder.itemView.setOnClickListener { onItemClick(progress) }
     }
 
     override fun getItemCount() = progresses.size
+
+    private fun translateStatus(status: String): String = when (status) {
+        "ACTIVE" -> "В процессе"
+        "COMPLETED" -> "Освоена"
+        "ABANDONED" -> "Брошена"
+        else -> status
+    }
 }

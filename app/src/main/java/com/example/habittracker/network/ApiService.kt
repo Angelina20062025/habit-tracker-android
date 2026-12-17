@@ -56,6 +56,17 @@ interface ApiService {
         val reminderTime: String
     )
 
+    data class RegisterRequest(
+        val username: String,
+        val email: String,
+        val password: String,
+        val firstName: String,
+        val lastName: String
+    )
+
+    @POST("api/auth/register")
+    suspend fun register(@Body request: RegisterRequest): Response<Unit>
+
     @PATCH("api/progress/{id}/reminder")
     suspend fun updateReminder(
         @Path("id") progressId: Long,

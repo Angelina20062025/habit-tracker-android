@@ -8,7 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.habittracker.network.ProgressDto
 import com.example.habittracker.network.RetrofitClient
 import com.example.habittracker.network.TokenManager
-import com.example.habittracker.network.UpdateReminderRequest
+import com.example.habittracker.network.ApiService.UpdateReminderRequest
 import kotlinx.coroutines.launch
 
 class ProfileActivity : AppCompatActivity() {

@@ -61,7 +61,7 @@ class ProgressDetailActivity : AppCompatActivity() {
                 if (response.isSuccessful) {
                     val progress = response.body()?.find { it.id == progressId }
                     if (progress != null) {
-                        tvStatus.text = "Статус: ${progress.status}"
+                        tvStatus.text = "Статус: ${translateStatus(progress.status)}"
                         tvCurrentStreak.text = progress.currentCountStreak.toString()
                         tvMissedCount.text = progress.missedCount.toString()
                     }
@@ -70,5 +70,12 @@ class ProgressDetailActivity : AppCompatActivity() {
                 e.printStackTrace()
             }
         }
+    }
+
+    private fun translateStatus(status: String): String = when (status) {
+        "ACTIVE" -> "В процессе"
+        "COMPLETED" -> "Освоена"
+        "ABANDONED" -> "Брошена"
+        else -> status
     }
 }

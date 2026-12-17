@@ -2,6 +2,7 @@ package com.example.habittracker
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -32,14 +33,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<Button>(R.id.btnProfile).setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+//        findViewById<Button>(R.id.btnStats).setOnClickListener {
+//            startActivity(Intent(this, OverallStatsActivity::class.java))
+//        }
+        findViewById<Button>(R.id.btnAddHabit).setOnClickListener {
+            startActivity(Intent(this, CreateHabitActivity::class.java))
+        }
+
         recyclerView = findViewById(R.id.rvHabits)
         recyclerView.layoutManager = LinearLayoutManager(this)
-
-        val fabAddHabit = findViewById<FloatingActionButton>(R.id.fabAddHabit)
-
-        fabAddHabit.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-        }
     }
 
     override fun onResume() {
