@@ -1,5 +1,6 @@
 package com.example.habittracker
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -42,6 +43,13 @@ class ProgressDetailActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     Toast.makeText(this@ProgressDetailActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
                 }
+            }
+
+            val btnViewStats = findViewById<Button>(R.id.btnViewStats)
+            btnViewStats.setOnClickListener {
+                val intent = Intent(this, StatsActivity::class.java)
+                intent.putExtra("progressId", progressId)
+                startActivity(intent)
             }
         }
     }

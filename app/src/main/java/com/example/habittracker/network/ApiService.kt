@@ -4,9 +4,18 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
+import retrofit2.http.PATCH
+import retrofit2.http.Header
 
 interface ApiService {
-    
+    @GET("api/progress/{id}/stats")
+    suspend fun getProgressStats(
+        @Path("id") progressId: Long,
+        @Query("days") days: Int = 30
+    ): Response<ProgressStatsDto>
+
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<JwtResponse>
 
@@ -23,4 +32,36 @@ interface ApiService {
 
     @POST("api/completions")
     suspend fun addCompletion(@Body request: CreateCompletionRequest): Response<Unit>
+
+    data class CreateHabitRequest(
+        val name: String,
+        val description: String?,
+        val targetCount: Int,
+        val frequency: String
+    )
+
+    @POST("api/habits")
+    suspend fun createHabit(@Body request: CreateHabitRequest): Response<HabitDto>
+
+    data class UserProfileDto(
+        val username: String,
+        val email: String,
+        val firstName: String,
+        val lastName: String,
+        val role: String
+    )
+
+    data class UpdateReminderRequest(
+        val reminderEnabled: Boolean,
+        val reminderTime: String
+    )
+
+    @PATCH("api/progress/{id}/reminder")
+    suspend fun updateReminder(
+        @Path("id") progressId: Long,
+        @Body request: UpdateReminderRequest
+    ): Response<Unit>
+
+    @GET("api/auth/me")
+    suspend fun getMyProfile(): Response<UserProfileDto>
 }

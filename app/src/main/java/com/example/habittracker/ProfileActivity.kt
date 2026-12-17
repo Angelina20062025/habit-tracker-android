@@ -1,0 +1,94 @@
+package com.example.habittracker
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.example.habittracker.network.ProgressDto
+import com.example.habittracker.network.RetrofitClient
+import com.example.habittracker.network.TokenManager
+import com.example.habittracker.network.UpdateReminderRequest
+import kotlinx.coroutines.launch
+
+class ProfileActivity : AppCompatActivity() {
+
+    private var progresses: List<ProgressDto> = emptyList()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_profile)
+
+        val tvName = findViewById<TextView>(R.id.tvProfileName)
+        val tvEmail = findViewById<TextView>(R.id.tvProfileEmail)
+        val spinner = findViewById<Spinner>(R.id.spinnerProgress)
+        val etTime = findViewById<EditText>(R.id.etReminderTime)
+        val btnSave = findViewById<Button>(R.id.btnSaveReminder)
+        val btnLogout = findViewById<Button>(R.id.btnLogout)
+
+        loadProfile(tvName, tvEmail)
+        loadProgresses(spinner)
+
+        btnSave.setOnClickListener {
+            val selectedIndex = spinner.selectedItemPosition
+            if (selectedIndex >= 0 && selectedIndex < progresses.size) {
+                val progress = progresses[selectedIndex]
+                val time = etTime.text.toString()
+
+                lifecycleScope.launch {
+                    try {
+                        val request = UpdateReminderRequest(true, time)
+                        val response = RetrofitClient.apiService.updateReminder(progress.id, request)
+                        if (response.isSuccessful) {
+                            Toast.makeText(this@ProfileActivity, "Напоминание сохранено", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(this@ProfileActivity, "Ошибка", Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(this@ProfileActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+
+        btnLogout.setOnClickListener {
+            TokenManager.token = null
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
+        }
+    }
+
+    private fun loadProfile(tvName: TextView, tvEmail: TextView) {
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitClient.apiService.getMyProfile()
+                if (response.isSuccessful && response.body() != null) {
+                    val profile = response.body()!!
+                    tvName.text = "${profile.firstName} ${profile.lastName} (@${profile.username})"
+                    tvEmail.text = profile.email
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun loadProgresses(spinner: Spinner) {
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitClient.apiService.getMyProgresses()
+                if (response.isSuccessful && response.body() != null) {
+                    progresses = response.body()!!
+                    val habitNames = progresses.map { it.habitName }
+                    val adapter = ArrayAdapter(this@ProfileActivity, android.R.layout.simple_spinner_item, habitNames)
+                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                    spinner.adapter = adapter
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+}

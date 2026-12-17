@@ -52,4 +52,11 @@
         android:textSize="18sp"
         android:padding="16dp"/>
 
+    <Button
+        android:id="@+id/btnViewStats"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Посмотреть статистику"
+        android:layout_marginTop="16dp"/>
+
 </LinearLayout>

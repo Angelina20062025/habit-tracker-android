@@ -21,6 +21,17 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        val toolbar = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar)
+        toolbar.inflateMenu(R.menu.main_menu)
+        toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_profile) {
+                startActivity(Intent(this, ProfileActivity::class.java))
+                true
+            } else {
+                false
+            }
+        }
+
         recyclerView = findViewById(R.id.rvHabits)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
