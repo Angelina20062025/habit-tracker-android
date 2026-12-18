@@ -37,5 +37,11 @@
             android:textSize="12sp"
             android:textStyle="italic" />
 
+        <Button
+            android:id="@+id/btnHabitAction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Подробнее"/>
+
     </LinearLayout>
 </androidx.cardview.widget.CardView>

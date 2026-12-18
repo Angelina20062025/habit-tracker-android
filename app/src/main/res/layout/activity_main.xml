@@ -12,7 +12,8 @@
         android:background="?attr/colorPrimary"
         android:elevation="4dp"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+        app:title="Трекер привычек" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,8 +26,9 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Мой профиль"
-            android:textSize="12sp"/>
+            android:text="Мой
+            профиль"
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/btnStats"
@@ -34,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Моя статистика"
-            android:textSize="12sp"/>
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/btnAddHabit"
@@ -42,19 +44,33 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Добавить привычку"
-            android:textSize="12sp"/>
+            android:textSize="12sp" />
     </LinearLayout>
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvHabits"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="8dp" />
+        <Spinner
+            android:id="@+id/spinnerFrequency"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <Spinner
+            android:id="@+id/spinnerFilterCategory"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvHabits"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="8dp" />
 
 </LinearLayout>

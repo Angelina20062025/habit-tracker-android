@@ -1,16 +1,18 @@
 package com.example.habittracker
-
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.habittracker.network.ProgressDto
+import com.example.habittracker.network.CategoryDto
 import com.example.habittracker.network.RetrofitClient
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -18,33 +20,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: ProgressAdapter
     private lateinit var recyclerView: RecyclerView
 
+    private var selectedFrequency: String? = null
+    private var selectedCategoryId: Long? = null
+    private var filterCategories: List<CategoryDto> = emptyList()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         val toolbar = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar)
-        toolbar.inflateMenu(R.menu.main_menu)
-        toolbar.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.action_profile) {
-                startActivity(Intent(this, ProfileActivity::class.java))
-                true
-            } else {
-                false
-            }
-        }
+        setSupportActionBar(toolbar)
+        supportActionBar?.title = "Трекер привычек"
 
         findViewById<Button>(R.id.btnProfile).setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
-//        findViewById<Button>(R.id.btnStats).setOnClickListener {
-//            startActivity(Intent(this, OverallStatsActivity::class.java))
-//        }
+        findViewById<Button>(R.id.btnStats).setOnClickListener {
+            startActivity(Intent(this, OverallStatsActivity::class.java))
+        }
         findViewById<Button>(R.id.btnAddHabit).setOnClickListener {
-            startActivity(Intent(this, CreateHabitActivity::class.java))
+            startActivity(Intent(this, AllHabitsActivity::class.java))
         }
 
         recyclerView = findViewById(R.id.rvHabits)
         recyclerView.layoutManager = LinearLayoutManager(this)
+
+        setupFilters()
     }
 
     override fun onResume() {
@@ -55,7 +56,10 @@ class MainActivity : AppCompatActivity() {
     private fun loadMyProgresses() {
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.apiService.getMyProgresses()
+                val response = RetrofitClient.apiService.getMyProgresses(
+                    selectedFrequency,
+                    selectedCategoryId
+                )
                 if (response.isSuccessful && response.body() != null) {
                     val progresses = response.body()!!
                     adapter = ProgressAdapter(progresses) { progress ->
@@ -68,6 +72,63 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@MainActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun setupFilters() {
+        val spinnerFrequency = findViewById<Spinner>(R.id.spinnerFrequency)
+        val spinnerCategory = findViewById<Spinner>(R.id.spinnerFilterCategory)
+
+        val freqAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            listOf("Все", "Ежедневно", "Еженедельно")
+        )
+        freqAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerFrequency.adapter = freqAdapter
+
+        spinnerFrequency.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selectedFrequency = when (position) {
+                    1 -> "DAILY"
+                    2 -> "WEEKLY"
+                    else -> null
+                }
+                loadMyProgresses()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        lifecycleScope.launch {
+            try {
+                val response = RetrofitClient.apiService.getCategories()
+                if (response.isSuccessful && response.body() != null) {
+                    filterCategories = response.body()!!
+                    val names = ArrayList<String>()
+                    names.add("Все категории")
+                    names.addAll(filterCategories.map { it.name })
+
+                    val categoryAdapter = ArrayAdapter(
+                        this@MainActivity,
+                        android.R.layout.simple_spinner_item,
+                        names
+                    )
+                    categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                    spinnerCategory.adapter = categoryAdapter
+
+                    spinnerCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                            selectedCategoryId = if (position > 0) filterCategories[position - 1].id else null
+                            loadMyProgresses()
+                        }
+
+                        override fun onNothingSelected(parent: AdapterView<*>?) {}
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

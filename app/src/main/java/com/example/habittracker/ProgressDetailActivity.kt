@@ -27,16 +27,26 @@ class ProgressDetailActivity : AppCompatActivity() {
         val tvCurrentStreak = findViewById<TextView>(R.id.tvCurrentStreak)
         val tvMissedCount = findViewById<TextView>(R.id.tvMissedCount)
         val btnMarkDone = findViewById<Button>(R.id.btnMarkDone)
+        val tvCurrentPeriodStreak = findViewById<TextView>(R.id.tvCurrentPeriodStreak)
+        val btnViewStats = findViewById<Button>(R.id.btnViewStats)
 
-        loadProgressData(tvStatus, tvCurrentStreak, tvMissedCount)
+        loadProgressData(tvStatus, tvCurrentStreak, tvCurrentPeriodStreak, tvMissedCount)
+
+        btnViewStats.setOnClickListener {
+            val intent = Intent(this, StatsActivity::class.java)
+            intent.putExtra("progressId", progressId)
+            startActivity(intent)
+        }
 
         btnMarkDone.setOnClickListener {
             lifecycleScope.launch {
                 try {
-                    val response = RetrofitClient.apiService.addCompletion(CreateCompletionRequest(progressId, "Выполнено из приложения"))
+                    val response = RetrofitClient.apiService.addCompletion(
+                        CreateCompletionRequest(progressId, "Выполнено из приложения")
+                    )
                     if (response.isSuccessful) {
-                        Toast.makeText(this@ProgressDetailActivity, "Успешно отмечено!", Toast.LENGTH_SHORT).show()
-                        loadProgressData(tvStatus, tvCurrentStreak, tvMissedCount)
+                        Toast.makeText(this@ProgressDetailActivity, "Успешно отмечено", Toast.LENGTH_SHORT).show()
+                        loadProgressData(tvStatus, tvCurrentStreak, tvCurrentPeriodStreak, tvMissedCount)
                     } else {
                         Toast.makeText(this@ProgressDetailActivity, "Цель на сегодня достигнута", Toast.LENGTH_SHORT).show()
                     }
@@ -44,17 +54,10 @@ class ProgressDetailActivity : AppCompatActivity() {
                     Toast.makeText(this@ProgressDetailActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
                 }
             }
-
-            val btnViewStats = findViewById<Button>(R.id.btnViewStats)
-            btnViewStats.setOnClickListener {
-                val intent = Intent(this, StatsActivity::class.java)
-                intent.putExtra("progressId", progressId)
-                startActivity(intent)
-            }
         }
     }
 
-    private fun loadProgressData(tvStatus: TextView, tvCurrentStreak: TextView, tvMissedCount: TextView) {
+    private fun loadProgressData(tvStatus: TextView, tvCurrentStreak: TextView, tvCurrentPeriodStreak: TextView, tvMissedCount: TextView) {
         lifecycleScope.launch {
             try {
                 val response = RetrofitClient.apiService.getMyProgresses()
@@ -63,6 +66,7 @@ class ProgressDetailActivity : AppCompatActivity() {
                     if (progress != null) {
                         tvStatus.text = "Статус: ${translateStatus(progress.status)}"
                         tvCurrentStreak.text = progress.currentCountStreak.toString()
+                        tvCurrentPeriodStreak.text = progress.currentPeriodStreak.toString()
                         tvMissedCount.text = progress.missedCount.toString()
                     }
                 }

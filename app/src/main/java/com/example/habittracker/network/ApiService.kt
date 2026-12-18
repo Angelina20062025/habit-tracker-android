@@ -20,24 +20,39 @@ interface ApiService {
     suspend fun login(@Body request: LoginRequest): Response<JwtResponse>
 
     @GET("api/habits")
-    suspend fun getHabits(): Response<List<HabitDto>>
+    suspend fun getHabits(
+        @Query("frequency") frequency: String? = null,
+        @Query("categoryId") categoryId: Long? = null
+    ): Response<List<HabitDto>>
 
     data class StartHabitRequest(val habitId: Long)
 
     @POST("api/progress/start")
     suspend fun startHabit(@Body request: StartHabitRequest): Response<Unit>
 
+    @GET("api/categories")
+    suspend fun getCategories(): Response<List<CategoryDto>>
+
+    @POST("api/categories")
+    suspend fun createCategory(@Body request: CreateCategoryRequest): Response<CategoryDto>
     @GET("api/progress")
-    suspend fun getMyProgresses(): Response<List<ProgressDto>>
+    suspend fun getMyProgresses(
+        @Query("frequency") frequency: String? = null,
+        @Query("categoryId") categoryId: Long? = null
+    ): Response<List<ProgressDto>>
 
     @POST("api/completions")
     suspend fun addCompletion(@Body request: CreateCompletionRequest): Response<Unit>
+
+    @GET("api/progress/overall")
+    suspend fun getOverallStats(): Response<OverallStatsDto>
 
     data class CreateHabitRequest(
         val name: String,
         val description: String?,
         val targetCount: Int,
-        val frequency: String
+        val frequency: String,
+        val categoryId: Long?
     )
 
     @POST("api/habits")

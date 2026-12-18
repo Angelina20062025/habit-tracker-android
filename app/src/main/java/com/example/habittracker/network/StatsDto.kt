@@ -14,6 +14,18 @@ data class ProgressStatsDto(
     val dailyStats: List<DailyStat>
 )
 
+data class OverallStatsDto(
+    val totalHabits: Long,
+    val activeCount: Long,
+    val completedCount: Long,
+    val abandonedCount: Long,
+    val totalCompletions: Long,
+    val maxCountStreak: Int,
+    val maxCountStreakHabitName: String,
+    val maxPeriodStreak: Int,
+    val maxPeriodStreakHabitName: String
+)
+
 data class DailyStat(
     val date: String,
     val completedCount: Long,

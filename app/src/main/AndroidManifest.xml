@@ -30,6 +30,7 @@
         <activity android:name=".ProfileActivity" />
         <activity android:name=".AllHabitsActivity" />
         <activity android:name=".RegisterActivity" />
+        <activity android:name=".OverallStatsActivity" />
     </application>
 
 </manifest>

@@ -2,11 +2,14 @@ package com.example.habittracker
 
 import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.widget.GridLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.habittracker.network.DailyStat
 import com.example.habittracker.network.RetrofitClient
 import kotlinx.coroutines.launch
 
@@ -29,8 +32,10 @@ class StatsActivity : AppCompatActivity() {
                     
                     tvTitle.text = "Статистика: ${stats.habitName}"
                     tvSummary.text = "Всего выполнено: ${stats.totalCompletions} раз\n" +
-                                     "Максимальная серия: ${stats.maxPeriodStreak}\n" +
-                                     "Текущая серия: ${stats.currentPeriodStreak}"
+                            "Текущая серия периодов: ${stats.currentPeriodStreak}\n" +
+                            "Текущая серия отметок: ${stats.currentCountStreak}\n" +
+                            "Максимальная серия периодов: ${stats.maxPeriodStreak}\n" +
+                            "Максимальная серия отметок: ${stats.maxCountStreak}\n"
 
                     gridCalendar.removeAllViews()
 
