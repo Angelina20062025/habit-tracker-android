@@ -24,6 +24,8 @@ class MainActivity : AppCompatActivity() {
     private var selectedCategoryId: Long? = null
     private var filterCategories: List<CategoryDto> = emptyList()
 
+    private var selectedCompletion: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -58,7 +60,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 val response = RetrofitClient.apiService.getMyProgresses(
                     selectedFrequency,
-                    selectedCategoryId
+                    selectedCategoryId,
+                    selectedCompletion
                 )
                 if (response.isSuccessful && response.body() != null) {
                     val progresses = response.body()!!
@@ -79,6 +82,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupFilters() {
         val spinnerFrequency = findViewById<Spinner>(R.id.spinnerFrequency)
         val spinnerCategory = findViewById<Spinner>(R.id.spinnerFilterCategory)
+        val spinnerCompletion = findViewById<Spinner>(R.id.spinnerMainCompletion)
 
         val freqAdapter = ArrayAdapter(
             this,
@@ -130,6 +134,27 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+
+        val compAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            listOf("Все", "Выполненные", "Невыполненные")
+        )
+        compAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerCompletion.adapter = compAdapter
+
+        spinnerCompletion.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selectedCompletion = when (position) {
+                    1 -> "DONE"
+                    2 -> "NOT_DONE"
+                    else -> null
+                }
+                loadMyProgresses()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
     }
 }

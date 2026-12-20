@@ -8,6 +8,8 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.PATCH
 import retrofit2.http.Header
+import retrofit2.http.PUT
+import retrofit2.http.Streaming
 
 interface ApiService {
     @GET("api/progress/{id}/stats")
@@ -38,7 +40,8 @@ interface ApiService {
     @GET("api/progress")
     suspend fun getMyProgresses(
         @Query("frequency") frequency: String? = null,
-        @Query("categoryId") categoryId: Long? = null
+        @Query("categoryId") categoryId: Long? = null,
+        @Query("completionFilter") completionFilter: String? = null
     ): Response<List<ProgressDto>>
 
     @POST("api/completions")
@@ -65,6 +68,19 @@ interface ApiService {
         val lastName: String,
         val role: String
     )
+
+    data class UpdateProfileRequest(
+        val firstName: String,
+        val lastName: String?,
+        val email: String
+    )
+
+    @PUT("api/auth/me")
+    suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<UserProfileDto>
+
+    @Streaming
+    @GET("api/progress/report")
+    suspend fun downloadReport(): Response<okhttp3.ResponseBody>
 
     data class UpdateReminderRequest(
         val reminderEnabled: Boolean,

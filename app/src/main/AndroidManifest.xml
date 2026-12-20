@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
         android:allowBackup="true"
@@ -31,6 +34,7 @@
         <activity android:name=".AllHabitsActivity" />
         <activity android:name=".RegisterActivity" />
         <activity android:name=".OverallStatsActivity" />
+        <activity android:name=".EditProfileActivity" />
     </application>
 
 </manifest>

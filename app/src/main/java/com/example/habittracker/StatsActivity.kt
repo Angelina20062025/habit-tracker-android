@@ -12,6 +12,13 @@ import androidx.lifecycle.lifecycleScope
 import com.example.habittracker.network.DailyStat
 import com.example.habittracker.network.RetrofitClient
 import kotlinx.coroutines.launch
+import com.github.mikephil.charting.charts.BarChart
+import com.github.mikephil.charting.components.XAxis
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
+import com.github.mikephil.charting.formatter.ValueFormatter
 
 class StatsActivity : AppCompatActivity() {
 
@@ -26,7 +33,7 @@ class StatsActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.apiService.getProgressStats(progressId, 28)
+                val response = RetrofitClient.apiService.getProgressStats(progressId, 30)
                 if (response.isSuccessful && response.body() != null) {
                     val stats = response.body()!!
                     
@@ -62,10 +69,64 @@ class StatsActivity : AppCompatActivity() {
                         
                         gridCalendar.addView(textView)
                     }
+
+                    drawChart(stats.dailyStats, stats.targetCount)
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@StatsActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun drawChart(dailyStats: List<DailyStat>, targetCount: Int) {
+        val barChart = findViewById<BarChart>(R.id.barChart)
+
+        val lastDays = dailyStats.takeLast(10)
+
+        val entries = ArrayList<BarEntry>()
+        val labels = ArrayList<String>()
+
+        lastDays.forEachIndexed { index, day ->
+            entries.add(BarEntry(index.toFloat(), day.completedCount.toFloat()))
+            labels.add(day.date.substring(5))
+        }
+
+        val dataSet = BarDataSet(entries, "")
+        dataSet.colors = lastDays.map { day ->
+            when {
+                day.isGoalReached -> android.graphics.Color.parseColor("#4CAF50")
+                day.completedCount > 0 -> android.graphics.Color.parseColor("#FFC107")
+                else -> android.graphics.Color.parseColor("#F44336")
+            }
+        }
+        dataSet.setDrawValues(false)
+
+        val barData = BarData(dataSet)
+        barData.barWidth = 0.5f
+
+        barChart.data = barData
+
+        val xAxis = barChart.xAxis
+        xAxis.valueFormatter = IndexAxisValueFormatter(labels)
+        xAxis.position = XAxis.XAxisPosition.BOTTOM
+        xAxis.granularity = 1f
+        xAxis.setDrawGridLines(false)
+        xAxis.labelRotationAngle = -90f
+        xAxis.labelCount = labels.size
+        xAxis.textSize = 10f
+
+        val yAxis = barChart.axisLeft
+        yAxis.granularity = 1f
+        yAxis.axisMinimum = 0f
+        yAxis.setDrawGridLines(true)
+        yAxis.textSize = 11f
+
+        barChart.axisRight.isEnabled = false
+        barChart.description.isEnabled = false
+        barChart.legend.isEnabled = false
+        barChart.setFitBars(true)
+        barChart.setScaleEnabled(false)
+        barChart.setTouchEnabled(false)
+        barChart.invalidate()
     }
 }

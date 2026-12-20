@@ -54,6 +54,12 @@
         android:padding="8dp">
 
         <Spinner
+            android:id="@+id/spinnerMainCompletion"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"/>
+
+        <Spinner
             android:id="@+id/spinnerFrequency"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

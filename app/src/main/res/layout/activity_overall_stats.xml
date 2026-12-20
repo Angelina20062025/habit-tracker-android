@@ -34,5 +34,11 @@
         <TextView android:id="@+id/tvMaxCountStreak" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginBottom="8dp"/>
         <TextView android:id="@+id/tvMaxPeriodStreak" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginBottom="8dp"/>
 
+        <Button
+            android:id="@+id/btnDownloadReport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Скачать отчёт (Excel)"
+            android:layout_marginBottom="16dp"/>
     </LinearLayout>
 </ScrollView>

@@ -13,7 +13,9 @@ data class ProgressDto(
     val maxCountStreak: Int,
     val currentPeriodStreak: Int,
     val maxPeriodStreak: Int,
-    val missedCount: Int
+    val missedCount: Int,
+    val targetCount: Int,
+    val currentPeriodCount: Long
 )
 
 data class CreateCompletionRequest(

@@ -14,20 +14,26 @@ import kotlinx.coroutines.launch
 class ProfileActivity : AppCompatActivity() {
 
     private var progresses: List<ProgressDto> = emptyList()
+    private lateinit var tvName: TextView
+    private lateinit var tvEmail: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_profile)
 
-        val tvName = findViewById<TextView>(R.id.tvProfileName)
-        val tvEmail = findViewById<TextView>(R.id.tvProfileEmail)
+        tvName = findViewById(R.id.tvProfileName)
+        tvEmail = findViewById(R.id.tvProfileEmail)
         val spinner = findViewById<Spinner>(R.id.spinnerProgress)
         val etTime = findViewById<EditText>(R.id.etReminderTime)
         val btnSave = findViewById<Button>(R.id.btnSaveReminder)
+        val btnEditProfile = findViewById<Button>(R.id.btnEditProfile)
         val btnLogout = findViewById<Button>(R.id.btnLogout)
 
-        loadProfile(tvName, tvEmail)
         loadProgresses(spinner)
+
+        btnEditProfile.setOnClickListener {
+            startActivity(Intent(this, EditProfileActivity::class.java))
+        }
 
         btnSave.setOnClickListener {
             val selectedIndex = spinner.selectedItemPosition
@@ -58,6 +64,11 @@ class ProfileActivity : AppCompatActivity() {
             startActivity(intent)
             finish()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadProfile(tvName, tvEmail)
     }
 
     private fun loadProfile(tvName: TextView, tvEmail: TextView) {
