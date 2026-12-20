@@ -39,7 +39,7 @@ class OverallStatsActivity : AppCompatActivity() {
                     tvTotalHabits.text = "Всего привычек: ${stats.totalHabits}"
                     tvActive.text = "В процессе: ${stats.activeCount}"
                     tvCompleted.text = "Освоено: ${stats.completedCount}"
-                    tvAbandoned.text = "Забыто: ${stats.abandonedCount}"
+                    tvAbandoned.text = "Брошено: ${stats.abandonedCount}"
                     tvTotalCompletions.text = "Всего выполнено отметок: ${stats.totalCompletions}"
 
                     tvMaxCountStreak.text = "Максимальная серия по отметкам: ${stats.maxCountStreak} (${stats.maxCountStreakHabitName})"

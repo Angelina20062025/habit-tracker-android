@@ -46,12 +46,16 @@ class ProfileActivity : AppCompatActivity() {
                         val request = UpdateReminderRequest(true, time)
                         val response = RetrofitClient.apiService.updateReminder(progress.id, request)
                         if (response.isSuccessful) {
+                            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
+                            }
                             Toast.makeText(this@ProfileActivity, "Напоминание сохранено", Toast.LENGTH_SHORT).show()
+                            scheduleLocalReminder(progress.habitName, time)
                         } else {
                             Toast.makeText(this@ProfileActivity, "Ошибка", Toast.LENGTH_SHORT).show()
                         }
                     } catch (e: Exception) {
-                        Toast.makeText(this@ProfileActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@ProfileActivity, "Некорректный формат", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -91,7 +95,7 @@ class ProfileActivity : AppCompatActivity() {
             try {
                 val response = RetrofitClient.apiService.getMyProgresses()
                 if (response.isSuccessful && response.body() != null) {
-                    progresses = response.body()!!
+                    progresses = response.body()!!.filter { it.status == "ACTIVE" }
                     val habitNames = progresses.map { it.habitName }
                     val adapter = ArrayAdapter(this@ProfileActivity, android.R.layout.simple_spinner_item, habitNames)
                     adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
@@ -100,6 +104,49 @@ class ProfileActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    private fun scheduleLocalReminder(habitName: String, timeStr: String) {
+        try {
+            val parts = timeStr.split(":")
+            val hour = parts[0].toInt()
+            val minute = parts[1].toInt()
+
+            val calendar = java.util.Calendar.getInstance()
+            calendar.set(java.util.Calendar.HOUR_OF_DAY, hour)
+            calendar.set(java.util.Calendar.MINUTE, minute)
+            calendar.set(java.util.Calendar.SECOND, 0)
+            if (calendar.timeInMillis <= System.currentTimeMillis()) {
+                calendar.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            }
+
+            val intent = Intent(this, ReminderReceiver::class.java).apply {
+                putExtra("habitName", habitName)
+            }
+            val pendingIntent = android.app.PendingIntent.getBroadcast(
+                this, 0, intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val alarmManager = getSystemService(ALARM_SERVICE) as android.app.AlarmManager
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    android.app.AlarmManager.RTC_WAKEUP,
+                    calendar.timeInMillis,
+                    pendingIntent
+                )
+            } else {
+                alarmManager.setExact(
+                    android.app.AlarmManager.RTC_WAKEUP,
+                    calendar.timeInMillis,
+                    pendingIntent
+                )
+            }
+
+            Toast.makeText(this, "Уведомление запланировано на $timeStr", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Ошибка планирования уведомления", Toast.LENGTH_SHORT).show()
         }
     }
 }

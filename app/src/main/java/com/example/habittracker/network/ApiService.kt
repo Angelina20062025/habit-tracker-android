@@ -82,6 +82,12 @@ interface ApiService {
     @GET("api/progress/report")
     suspend fun downloadReport(): Response<okhttp3.ResponseBody>
 
+    @PATCH("api/progress/{id}/status")
+    suspend fun updateProgressStatus(
+        @Path("id") progressId: Long,
+        @Body request: UpdateProgressStatusRequest
+    ): Response<ProgressDto>
+
     data class UpdateReminderRequest(
         val reminderEnabled: Boolean,
         val reminderTime: String

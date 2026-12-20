@@ -22,3 +22,7 @@ data class CreateCompletionRequest(
     val progressId: Long,
     val note: String?
 )
+
+data class UpdateProgressStatusRequest(
+    val status: String
+)

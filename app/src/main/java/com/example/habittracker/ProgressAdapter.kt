@@ -35,8 +35,12 @@ class ProgressAdapter(
             "ABANDONED" -> "Брошена"
             else -> progress.status
         }
+
+        val periodLabel = if (progress.frequency == "WEEKLY") "За неделю" else "Сегодня"
+
         holder.tvDesc.text = "Статус: $statusRu"
-        holder.tvInfo.text = "Серия раз: ${progress.currentCountStreak} | Серия периодов: ${progress.currentPeriodStreak} | Пропуски: ${progress.missedCount}"
+        holder.tvInfo.text = "$periodLabel: ${progress.currentPeriodCount}/${progress.targetCount} | " +
+                "Серия раз: ${progress.currentCountStreak} | Серия периодов: ${progress.currentPeriodStreak} | Пропуски: ${progress.missedCount}"
 
         holder.btnAction.text = "Подробнее"
         holder.btnAction.setOnClickListener { onDetailsClick(progress) }

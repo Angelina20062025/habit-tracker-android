@@ -65,7 +65,8 @@ class MainActivity : AppCompatActivity() {
                 )
                 if (response.isSuccessful && response.body() != null) {
                     val progresses = response.body()!!
-                    adapter = ProgressAdapter(progresses) { progress ->
+                    val activeOnly = progresses.filter { it.status == "ACTIVE" }
+                    adapter = ProgressAdapter(activeOnly) { progress ->
                         val intent = Intent(this@MainActivity, ProgressDetailActivity::class.java)
                         intent.putExtra("progressId", progress.id)
                         intent.putExtra("habitName", progress.habitName)

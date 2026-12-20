@@ -56,6 +56,14 @@
         android:textSize="18sp"
         android:layout_marginBottom="32dp"/>
 
+    <TextView
+        android:id="@+id/tvPeriodProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
     <Button
         android:id="@+id/btnMarkDone"
         android:layout_width="match_parent"
@@ -70,5 +78,19 @@
         android:layout_height="wrap_content"
         android:text="Посмотреть статистику"
         android:layout_marginTop="16dp"/>
+
+    <Button
+        android:id="@+id/btnMarkCompleted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Отметить как освоенную" />
+
+    <Button
+        android:id="@+id/btnAbandon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Бросить привычку" />
 
 </LinearLayout>
