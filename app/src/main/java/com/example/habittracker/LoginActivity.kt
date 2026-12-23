@@ -45,10 +45,15 @@ class LoginActivity : AppCompatActivity() {
                         Toast.makeText(this@LoginActivity, "Успешный вход", Toast.LENGTH_SHORT).show()
                         startActivity(Intent(this@LoginActivity, MainActivity::class.java))
                         finish()
-                    } else if (response.code() == 401) {
-                        Toast.makeText(this@LoginActivity, "Неверный логин или пароль", Toast.LENGTH_SHORT).show()
                     } else {
-                        Toast.makeText(this@LoginActivity, "Ошибка: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        when (response.code()) {
+                            401 -> Toast.makeText(this@LoginActivity, "Неверный логин или пароль", Toast.LENGTH_SHORT).show()
+                            403 -> {
+                                val msg = response.errorBody()?.string() ?: "Вы заблокированы администратором"
+                                Toast.makeText(this@LoginActivity, msg, Toast.LENGTH_LONG).show()
+                            }
+                            else -> Toast.makeText(this@LoginActivity, "Ошибка: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 } catch (e: Exception) {
                     Toast.makeText(this@LoginActivity, "Сервер недоступен", Toast.LENGTH_SHORT).show()
