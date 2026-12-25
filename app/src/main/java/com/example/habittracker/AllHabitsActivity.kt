@@ -25,10 +25,14 @@ class AllHabitsActivity : AppCompatActivity() {
     private var selectedFrequency: String? = null
     private var selectedCategoryId: Long? = null
     private var filterCategories: List<CategoryDto> = emptyList()
+    private lateinit var cache: CacheManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_all_habits)
+        cache = CacheManager(this)
+        recyclerView = findViewById(R.id.rvAllHabits)
+        recyclerView.layoutManager = LinearLayoutManager(this)
         setupFilters()
 
         recyclerView = findViewById(R.id.rvAllHabits)
@@ -49,37 +53,84 @@ class AllHabitsActivity : AppCompatActivity() {
             try {
                 val habitsResponse = RetrofitClient.apiService.getHabits(selectedFrequency, selectedCategoryId)
                 val progressResponse = RetrofitClient.apiService.getMyProgresses()
-
+//                if (habitsResponse.isSuccessful && habitsResponse.body() != null) {
+//                    val habits = habitsResponse.body()!!
+//                    val progresses: List<ProgressDto> =
+//                        if (progressResponse.isSuccessful && progressResponse.body() != null)
+//                            progressResponse.body()!! else emptyList()
+//
+//                    val startedIds = progresses.filter { it.status == "ACTIVE" }.map { it.habitId }.toSet()
+//
+//                    val adapter = HabitAdapter(
+//                        habits = habits,
+//                        startedHabitIds = startedIds,
+//                        onStartClick = { habit -> startHabit(habit) },
+//                        onDetailsClick = { habit ->
+//                            val activeProgress = progresses.find {
+//                                it.habitId == habit.id && it.status == "ACTIVE"
+//                            }
+//                            if (activeProgress != null) {
+//                                val intent = Intent(this@AllHabitsActivity, ProgressDetailActivity::class.java)
+//                                intent.putExtra("progressId", activeProgress.id)
+//                                intent.putExtra("habitName", activeProgress.habitName)
+//                                startActivity(intent)
+//                            }
+//                        }
+//                    )
+//                    recyclerView.adapter = adapter
+//                }
                 if (habitsResponse.isSuccessful && habitsResponse.body() != null) {
                     val habits = habitsResponse.body()!!
+
                     val progresses: List<ProgressDto> =
                         if (progressResponse.isSuccessful && progressResponse.body() != null)
-                            progressResponse.body()!! else emptyList()
+                            progressResponse.body()!! else (cache.load("progress") ?: emptyList())
 
-                    val startedIds = progresses.filter { it.status == "ACTIVE" }.map { it.habitId }.toSet()
+                    if (selectedFrequency == null && selectedCategoryId == null) {
+                        cache.save("habits", habits)
+                    }
 
-                    val adapter = HabitAdapter(
-                        habits = habits,
-                        startedHabitIds = startedIds,
-                        onStartClick = { habit -> startHabit(habit) },
-                        onDetailsClick = { habit ->
-                            val activeProgress = progresses.find {
-                                it.habitId == habit.id && it.status == "ACTIVE"
-                            }
-                            if (activeProgress != null) {
-                                val intent = Intent(this@AllHabitsActivity, ProgressDetailActivity::class.java)
-                                intent.putExtra("progressId", activeProgress.id)
-                                intent.putExtra("habitName", activeProgress.habitName)
-                                startActivity(intent)
-                            }
-                        }
-                    )
-                    recyclerView.adapter = adapter
+                    showHabits(habits, progresses)
+                } else {
+                    fallbackHabitsFromCache()
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@AllHabitsActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun fallbackHabitsFromCache() {
+        val cachedHabits: List<HabitDto>? = cache.load("habits")
+        if (cachedHabits != null) {
+            val cachedProgresses: List<ProgressDto> = cache.load("progress") ?: emptyList()
+            showHabits(cachedHabits, cachedProgresses)
+            Toast.makeText(this, "Нет сети, показаны сохранённые привычки", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Ошибка сети", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showHabits(habits: List<HabitDto>, progresses: List<ProgressDto>) {
+        val startedIds = progresses.filter { it.status == "ACTIVE" }.map { it.habitId }.toSet()
+
+        val adapter = HabitAdapter(
+            habits = habits,
+            startedHabitIds = startedIds,
+            onStartClick = { habit -> startHabit(habit) },
+            onDetailsClick = { habit ->
+                val activeProgress = progresses.find {
+                    it.habitId == habit.id && it.status == "ACTIVE"
+                }
+                if (activeProgress != null) {
+                    val intent = Intent(this@AllHabitsActivity, ProgressDetailActivity::class.java)
+                    intent.putExtra("progressId", activeProgress.id)
+                    intent.putExtra("habitName", activeProgress.habitName)
+                    startActivity(intent)
+                }
+            }
+        )
+        recyclerView.adapter = adapter
     }
 
     private fun startHabit(habit: HabitDto) {
@@ -129,31 +180,77 @@ class AllHabitsActivity : AppCompatActivity() {
             try {
                 val response = RetrofitClient.apiService.getCategories()
                 if (response.isSuccessful && response.body() != null) {
-                    filterCategories = response.body()!!
-                    val names = ArrayList<String>()
-                    names.add("Все категории")
-                    names.addAll(filterCategories.map { it.name })
-
-                    val adapter = ArrayAdapter(
-                        this@AllHabitsActivity,
-                        android.R.layout.simple_spinner_item,
-                        names
-                    )
-                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                    spinnerCategory.adapter = adapter
-
-                    spinnerCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                            selectedCategoryId = if (position > 0) filterCategories[position - 1].id else null
-                            loadAllHabits()
-                        }
-
-                        override fun onNothingSelected(parent: AdapterView<*>?) {}
-                    }
+                    val categories = response.body()!!
+                    cache.save("categories", categories)
+                    setupCategorySpinner(spinnerCategory, categories)
+                } else {
+                    fallbackCategoriesFromCache(spinnerCategory)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                fallbackCategoriesFromCache(spinnerCategory)
             }
         }
+    }
+
+    private fun fallbackCategoriesFromCache(spinnerCategory: Spinner) {
+        val cachedCategories: List<CategoryDto>? = cache.load("categories")
+        if (cachedCategories != null) {
+            setupCategorySpinner(spinnerCategory, cachedCategories)
+        }
+    }
+
+    private fun setupCategorySpinner(spinnerCategory: Spinner, categories: List<CategoryDto>) {
+        filterCategories = categories
+        val names = ArrayList<String>()
+        names.add("Все категории")
+        names.addAll(filterCategories.map { it.name })
+
+        val adapter = ArrayAdapter(
+            this@AllHabitsActivity,
+            android.R.layout.simple_spinner_item,
+            names
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinnerCategory.adapter = adapter
+
+        spinnerCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                selectedCategoryId = if (position > 0) filterCategories[position - 1].id else null
+                loadAllHabits()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+//        lifecycleScope.launch {
+//            try {
+//                val response = RetrofitClient.apiService.getCategories()
+//                if (response.isSuccessful && response.body() != null) {
+//                    filterCategories = response.body()!!
+//                    val names = ArrayList<String>()
+//                    names.add("Все категории")
+//                    names.addAll(filterCategories.map { it.name })
+//
+//                    val adapter = ArrayAdapter(
+//                        this@AllHabitsActivity,
+//                        android.R.layout.simple_spinner_item,
+//                        names
+//                    )
+//                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+//                    spinnerCategory.adapter = adapter
+//
+//                    spinnerCategory.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+//                        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+//                            selectedCategoryId = if (position > 0) filterCategories[position - 1].id else null
+//                            loadAllHabits()
+//                        }
+//
+//                        override fun onNothingSelected(parent: AdapterView<*>?) {}
+//                    }
+//                }
+//            } catch (e: Exception) {
+//                e.printStackTrace()
+//            }
+//        }
     }
 }

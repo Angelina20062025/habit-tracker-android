@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.habittracker.network.CategoryDto
+import com.example.habittracker.network.ProgressDto
 import com.example.habittracker.network.RetrofitClient
 import kotlinx.coroutines.launch
 
@@ -23,12 +24,17 @@ class MainActivity : AppCompatActivity() {
     private var selectedFrequency: String? = null
     private var selectedCategoryId: Long? = null
     private var filterCategories: List<CategoryDto> = emptyList()
+    private lateinit var cache: CacheManager
 
     private var selectedCompletion: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        cache = CacheManager(this)
+        recyclerView = findViewById(R.id.rvHabits)
+        recyclerView.layoutManager = LinearLayoutManager(this)
 
         val toolbar = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -66,19 +72,65 @@ class MainActivity : AppCompatActivity() {
                 if (response.isSuccessful && response.body() != null) {
                     val progresses = response.body()!!
                     val activeOnly = progresses.filter { it.status == "ACTIVE" }
-                    adapter = ProgressAdapter(activeOnly) { progress ->
-                        val intent = Intent(this@MainActivity, ProgressDetailActivity::class.java)
-                        intent.putExtra("progressId", progress.id)
-                        intent.putExtra("habitName", progress.habitName)
-                        startActivity(intent)
+
+                    if (selectedFrequency == null && selectedCategoryId == null && selectedCompletion == null) {
+                        cache.save("progress", activeOnly)
                     }
-                    recyclerView.adapter = adapter
+
+                    showProgresses(activeOnly)
+                } else {
+                    fallbackFromCache()
                 }
             } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
+                fallbackFromCache()
             }
         }
     }
+
+    private fun fallbackFromCache() {
+        val cached: List<ProgressDto>? = cache.load("progress")
+        if (cached != null) {
+            showProgresses(cached)
+            Toast.makeText(this, "Нет сети, показаны сохранённые данные", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Ошибка сети", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showProgresses(list: List<ProgressDto>) {
+        adapter = ProgressAdapter(list) { progress ->
+            val intent = Intent(this@MainActivity, ProgressDetailActivity::class.java)
+            intent.putExtra("progressId", progress.id)
+            intent.putExtra("habitName", progress.habitName)
+            startActivity(intent)
+        }
+        recyclerView.adapter = adapter
+    }
+
+//    private fun loadMyProgresses() {
+//        lifecycleScope.launch {
+//            try {
+//                val response = RetrofitClient.apiService.getMyProgresses(
+//                    selectedFrequency,
+//                    selectedCategoryId,
+//                    selectedCompletion
+//                )
+//                if (response.isSuccessful && response.body() != null) {
+//                    val progresses = response.body()!!
+//                    val activeOnly = progresses.filter { it.status == "ACTIVE" }
+//                    adapter = ProgressAdapter(activeOnly) { progress ->
+//                        val intent = Intent(this@MainActivity, ProgressDetailActivity::class.java)
+//                        intent.putExtra("progressId", progress.id)
+//                        intent.putExtra("habitName", progress.habitName)
+//                        startActivity(intent)
+//                    }
+//                    recyclerView.adapter = adapter
+//                }
+//            } catch (e: Exception) {
+//                Toast.makeText(this@MainActivity, "Ошибка сети", Toast.LENGTH_SHORT).show()
+//            }
+//        }
+//    }
 
     private fun setupFilters() {
         val spinnerFrequency = findViewById<Spinner>(R.id.spinnerFrequency)
