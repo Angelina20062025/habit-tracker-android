@@ -49,6 +49,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnAddHabit).setOnClickListener {
             startActivity(Intent(this, AllHabitsActivity::class.java))
         }
+        findViewById<Button>(R.id.btnArchive).setOnClickListener {
+            startActivity(Intent(this, ArchiveActivity::class.java))
+        }
 
         recyclerView = findViewById(R.id.rvHabits)
         recyclerView.layoutManager = LinearLayoutManager(this)

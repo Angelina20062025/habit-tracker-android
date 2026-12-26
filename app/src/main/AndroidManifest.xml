@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
+        android:name=".HabitTrackerApp"
         android:allowBackup="true"
         android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -38,6 +39,7 @@
         <activity android:name=".RegisterActivity" />
         <activity android:name=".OverallStatsActivity" />
         <activity android:name=".EditProfileActivity" />
+        <activity android:name=".ArchiveActivity" />
     </application>
 
 </manifest>
